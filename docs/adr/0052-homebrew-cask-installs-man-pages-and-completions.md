@@ -59,7 +59,9 @@ These are declarative stanzas, not hooks, so they don't touch the
 2. **The cask installs bash, zsh and fish completions**, via
    `completions` in `homebrew_casks`. A `before.hooks` step runs
    `xlq completion <shell>` for each shell into `completions/`, and
-   `archives.files` adds that directory to the archive. Zsh's file is
+   `archives.files` adds each of the three scripts to the archive
+   under `completions/`, one entry per file, matching the man pages.
+   Zsh's file is
    named `_xlq`, the name zsh's completion system looks up, so archive
    users can drop it straight into a directory on their `fpath`
    (Homebrew would rename it to that anyway). PowerShell is left out:
@@ -75,8 +77,8 @@ These are declarative stanzas, not hooks, so they don't touch the
 
 ## Consequences
 
-- `.goreleaser.yaml`: one `before.hooks` entry, one `archives.files`
-  entry, and `manpages`/`completions` on the cask.
+- `.goreleaser.yaml`: one `before.hooks` entry, three `archives.files`
+  entries (one per completion script), and `manpages`/`completions` on the cask.
 - Every release archive gains a `completions/` directory, so archive
   users get the scripts too, not just Homebrew users.
 - Completions are generated from the release build's own command
