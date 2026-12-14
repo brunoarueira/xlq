@@ -64,8 +64,12 @@ The version-safety ADR-0044 was protecting is weaker than it looks:
 1. **`--help` contains no ADR links.** `adrURL` is removed from
    `internal/cli`.
 2. **`--help` contains exactly one docs-site link**, in a footer
-   after cobra's usage text, next to a pointer to `man xlq`. No flag
-   description and no part of the long description has a URL.
+   after cobra's usage text. No flag description and no part of the
+   long description has a URL. The footer has no `man xlq` pointer
+   yet: the man page ships only inside the release archive, and
+   neither Homebrew nor `go install` installs it, so the pointer
+   would fail for most users. #190 covers installing it through the
+   Homebrew cask, after which the pointer can be added.
 3. **The long description is one or two sentences**: what xlq does
    and which file formats it reads. What the long description
    explains today (multiple files, `-i`, the config file,

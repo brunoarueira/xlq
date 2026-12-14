@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/xuri/excelize/v2"
 )
@@ -147,79 +148,38 @@ func TestRootWrongArgCount(t *testing.T) {
 	}
 }
 
-// TestHelpNeverReferencesABareLocalDocsPath guards #26: anyone who
-// installed xlq via `go install`, a release tarball, or Homebrew has
-// no docs/ directory alongside the binary at all, so --help (and
-// every flag's own description, which this also covers - cobra prints
-// both together) must never point at one as if it'll be there, and
-// must never mention a bare "ADR-NNNN" either - that was just as
-// unresolvable without a path or URL at all. Every ADR reference must
-// be a full, resolvable adrURL instead.
-func TestHelpNeverReferencesABareLocalDocsPath(t *testing.T) {
-	out, err := run(t, "--help")
-	if err != nil {
-		t.Fatalf("Execute: %v", err)
-	}
+// maxHelpLineWidth is the widest line --help may print
+// (docs/adr/0051-concise-help-output.md). It catches a URL or a long
+// explanation creeping back into a flag description.
+const maxHelpLineWidth = 100
 
-	withoutURLs := strings.ReplaceAll(out, adrURL, "")
-	withoutURLs = strings.ReplaceAll(withoutURLs, docsURL, "")
-	if strings.Contains(withoutURLs, "docs/adr") || strings.Contains(withoutURLs, "ADR-") {
-		t.Errorf("--help still references a bare local docs/adr path or ADR-NNNN mention once every %s/%s URL is stripped out:\n%s", adrURL, docsURL, withoutURLs)
-	}
-	if !strings.Contains(out, adrURL) {
-		t.Error("--help doesn't reference any ADR URL at all - expected at least one")
-	}
-	if !strings.Contains(out, docsURL) {
-		t.Error("--help doesn't reference the docs site at all - expected at least one")
-	}
-}
-
-// TestHelpPairsEachDocsLinkWithAnADRFallback checks ADR-0044's actual
-// per-explanation contract, not just that both URL forms appear
-// somewhere: every docsURL mention must be followed, before the next
-// docsURL mention (or the end of --help), by at least one adrURL
-// mention - the docs-site link leads, with the ADR link kept directly
-// alongside it as a permanent, per-version fallback. A plain
-// "contains adrURL somewhere" check (TestHelpNeverReferencesABareLocalDocsPath
-// above) wouldn't catch a regression that drops the ADR fallback from
-// one flag's description while leaving it on others, or that reorders
-// one pair so the ADR link comes first. This doesn't assume a 1:1
-// count between the two: the filter-grammar explanation cites two
-// ADRs (0008 and its correction, 0009) for one docs anchor, which is
-// correct, not a bug.
-func TestHelpPairsEachDocsLinkWithAnADRFallback(t *testing.T) {
-	out, err := run(t, "--help")
-	if err != nil {
-		t.Fatalf("Execute: %v", err)
-	}
-
-	docsPositions := substringPositions(out, docsURL)
-	if len(docsPositions) == 0 {
-		t.Fatal("--help doesn't reference the docs site at all - expected at least one")
-	}
-	for i, start := range docsPositions {
-		end := len(out)
-		if i+1 < len(docsPositions) {
-			end = docsPositions[i+1]
-		}
-		segment := out[start:end]
-		if !strings.Contains(segment, adrURL) {
-			t.Errorf("--help's docs-site link at byte offset %d has no ADR fallback link after it before the next docs-site link (or the end of --help) - ADR-0044 pairs every docs-site link with an ADR link kept directly alongside it:\n%s", start, segment)
-		}
-	}
-}
-
-// substringPositions returns every byte offset in s where substr
-// occurs, in order.
-func substringPositions(s, substr string) []int {
-	var positions []int
-	for i := 0; ; {
-		j := strings.Index(s[i:], substr)
-		if j < 0 {
-			return positions
-		}
-		positions = append(positions, i+j)
-		i += j + len(substr)
+// TestHelpIsConcise checks ADR-0051's shape for --help on every
+// command: no ADR links (and, per #26, no bare docs/adr path or
+// ADR-NNNN mention, which an installed binary can't resolve), the
+// docs site linked exactly once, and no line wider than
+// maxHelpLineWidth. Subcommands are included because the persistent
+// flags' descriptions and the footer show under their --help too.
+func TestHelpIsConcise(t *testing.T) {
+	for _, args := range [][]string{{"--help"}, {"sheets", "--help"}} {
+		t.Run(strings.Join(args, " "), func(t *testing.T) {
+			out, err := run(t, args...)
+			if err != nil {
+				t.Fatalf("Execute: %v", err)
+			}
+			for _, banned := range []string{"docs/adr", "ADR-", "/blob/main/"} {
+				if strings.Contains(out, banned) {
+					t.Errorf("help contains %q - ADR links belong on the reference page, not in --help:\n%s", banned, out)
+				}
+			}
+			if n := strings.Count(out, docsURL); n != 1 {
+				t.Errorf("help links the docs site %d times, want exactly 1 (the footer):\n%s", n, out)
+			}
+			for i, line := range strings.Split(out, "\n") {
+				if w := utf8.RuneCountInString(line); w > maxHelpLineWidth {
+					t.Errorf("help line %d is %d columns, want at most %d: %q", i+1, w, maxHelpLineWidth, line)
+				}
+			}
+		})
 	}
 }
 
