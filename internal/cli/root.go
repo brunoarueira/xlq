@@ -33,8 +33,12 @@ const docsURL = "https://brunoarueira.github.io/xlq/"
 
 // helpFooter is appended to the help template, so it shows under
 // every command's --help (subcommands inherit the template) but not
-// under the usage text printed for an error.
-const helpFooter = "\nDocs: " + docsURL + "reference.html\n"
+// under the usage text printed for an error. The man page pointer is
+// there because the Homebrew cask installs the man pages
+// (docs/adr/0052-homebrew-cask-installs-man-pages-and-completions.md,
+// verified on v0.7.0); release-archive users can install them by hand.
+const helpFooter = "\nDocs: " + docsURL + "reference.html\n" +
+	"Manual: man xlq\n"
 
 // NewRootCommand builds the xlq root command and its subcommands.
 func NewRootCommand() *cobra.Command {
