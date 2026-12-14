@@ -43,13 +43,15 @@ func NewRootCommand() *cobra.Command {
 		Short: "xlq is a command-line spreadsheet processor",
 		Long: "xlq queries spreadsheet files (xlsx, csv, tsv, ods) with jq-style\n" +
 			"filters and prints the result as JSON.",
-		Example: "  xlq sheets report.xlsx                     # list sheet names\n" +
-			"  xlq '.Sheet1.A1' report.xlsx               # read one cell\n" +
-			"  xlq --table '.Sheet1' report.xlsx          # print a sheet as a table\n" +
-			"  xlq --csv '.Sheet1 | records' report.xlsx  # export rows as CSV with a header\n" +
-			"  xlq --delimiter ';' '.Sheet1' report.csv   # read a semicolon-separated file\n" +
-			"  xlq '.Sheet1.A1' old.xlsx new.xlsx         # same filter over several files\n" +
-			`  xlq -i '.Sheet1.A1 = "done"' report.xlsx   # edit a cell in place (xlsx only)`,
+		Example: "  xlq sheets report.xlsx                         # list sheet names\n" +
+			"  xlq '.Sheet1.A1' report.xlsx                   # read one cell\n" +
+			"  xlq --table '.Sheet1' report.xlsx              # print a sheet as a table\n" +
+			"  xlq --csv '.Sheet1 | records' report.xlsx      # export rows as CSV with a header\n" +
+			"  xlq --input-format csv '.Sheet1' export.txt    # read a csv file with another extension\n" +
+			"  xlq --delimiter ';' '.Sheet1' report.csv       # read a semicolon-separated file\n" +
+			"  xlq '.Sheet1.A1' old.xlsx new.xlsx             # same filter over several files\n" +
+			`  xlq -i '.Sheet1.A1 = "done"' report.xlsx       # edit a cell in place (xlsx only)` + "\n" +
+			"  xlq --config ~/xlq.yaml '.Sheet1' report.xlsx  # use another config file",
 		Version: version.Version,
 		Args: func(cmd *cobra.Command, args []string) error {
 			if err := cobra.MinimumNArgs(2)(cmd, args); err != nil {
@@ -108,7 +110,7 @@ func NewRootCommand() *cobra.Command {
 	root.Flags().Bool("ndjson", false, "print one JSON value per line instead of JSON")
 	root.Flags().BoolP("in-place", "i", false, "edit the .xlsx file in place; <filter> must be an assignment")
 	root.PersistentFlags().String("input-format", "", "xlsx, csv, tsv, or ods (default: from the file extension)")
-	root.PersistentFlags().String("delimiter", "", "one-character csv/tsv separator (default: comma or tab)")
+	root.PersistentFlags().String("delimiter", "", "one-character csv/tsv input separator (default: comma or tab)")
 	root.PersistentFlags().Duration("timeout", defaultReadTimeout, "time limit per file; 0 disables it")
 	root.PersistentFlags().Int64("max-size", defaultMaxFileSize, "max file size in bytes; 0 disables it")
 	root.PersistentFlags().String("config", "", "config file path (default: <user config dir>/xlq/config.yaml)")

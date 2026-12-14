@@ -66,8 +66,8 @@ The version-safety ADR-0044 was protecting is weaker than it looks:
 2. **`--help` contains exactly one docs-site link**, in a footer
    after cobra's usage text. No flag description and no part of the
    long description has a URL. The footer has no `man xlq` pointer
-   yet: nothing installs the man page today (Homebrew and
-   `go install` leave it in the release archive), so the pointer
+   yet: the man page ships only inside the release archive, and
+   neither Homebrew nor `go install` installs it, so the pointer
    would fail for most users. #190 covers installing it through the
    Homebrew cask, after which the pointer can be added.
 3. **The long description is one or two sentences**: what xlq does
