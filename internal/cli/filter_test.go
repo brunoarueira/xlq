@@ -174,6 +174,9 @@ func TestHelpIsConcise(t *testing.T) {
 			if n := strings.Count(out, docsURL); n != 1 {
 				t.Errorf("help links the docs site %d times, want exactly 1 (the footer):\n%s", n, out)
 			}
+			if !strings.HasSuffix(out, helpFooter) {
+				t.Errorf("help doesn't end with the docs footer %q:\n%s", helpFooter, out)
+			}
 			for i, line := range strings.Split(out, "\n") {
 				if w := utf8.RuneCountInString(line); w > maxHelpLineWidth {
 					t.Errorf("help line %d is %d columns, want at most %d: %q", i+1, w, maxHelpLineWidth, line)
