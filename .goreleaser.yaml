@@ -10,9 +10,18 @@ project_name: xlq
 # header reports the real release version, not "dev" (version.Version's
 # zero value) - cmd/gendoc isn't one of builds' own entries, so it
 # never otherwise gets this injected.
+#
+# The second hook generates the bash/zsh/fish completion scripts the
+# same way, from this build's own command tree, for the archive and
+# the Homebrew cask's completion stanzas
+# (docs/adr/0052-homebrew-cask-installs-man-pages-and-completions.md).
+# It goes through sh -c because GoReleaser doesn't run hooks in a
+# shell, so the output redirects need one. zsh's file is _xlq, the
+# name zsh's completion system looks up.
 before:
   hooks:
     - go run -ldflags "-X github.com/brunoarueira/xlq/internal/version.Version={{.Version}}" ./cmd/gendoc ./man
+    - sh -c "mkdir -p completions && go run ./cmd/xlq completion bash > completions/xlq.bash && go run ./cmd/xlq completion zsh > completions/_xlq && go run ./cmd/xlq completion fish > completions/xlq.fish"
 
 builds:
   - id: xlq
@@ -41,6 +50,12 @@ archives:
         dst: xlq.1
       - src: man/xlq-sheets.1
         dst: xlq-sheets.1
+      - src: completions/xlq.bash
+        dst: completions/xlq.bash
+      - src: completions/_xlq
+        dst: completions/_xlq
+      - src: completions/xlq.fish
+        dst: completions/xlq.fish
     name_template: >-
       {{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}
     format_overrides:
@@ -100,6 +115,15 @@ release:
 homebrew_casks:
   - name: xlq
     binaries: [xlq]
+    # Declarative cask stanzas, not hooks: Homebrew links these into
+    # its share/man and completion directories (ADR-0052). Each path
+    # must exist in the archive (see archives.files above), or brew
+    # install fails with a CaskError.
+    manpages: [xlq.1, xlq-sheets.1]
+    completions:
+      bash: completions/xlq.bash
+      zsh: completions/_xlq
+      fish: completions/xlq.fish
     repository:
       owner: brunoarueira
       name: homebrew-tap
