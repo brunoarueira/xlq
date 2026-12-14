@@ -36,9 +36,10 @@ const docsURL = "https://brunoarueira.github.io/xlq/"
 // under the usage text printed for an error. The man page pointer is
 // there because the Homebrew cask installs the man pages
 // (docs/adr/0052-homebrew-cask-installs-man-pages-and-completions.md,
-// verified on v0.7.0); release-archive users can install them by hand.
+// verified on v0.7.0). It says where the page comes from, since a
+// `go install` build has none and `man xlq` would find nothing.
 const helpFooter = "\nDocs: " + docsURL + "reference.html\n" +
-	"Manual: man xlq\n"
+	"Manual: man xlq (installed by Homebrew; release archives: see Docs)\n"
 
 // NewRootCommand builds the xlq root command and its subcommands.
 func NewRootCommand() *cobra.Command {
