@@ -56,8 +56,8 @@ The version-safety ADR-0044 was protecting is weaker than it looks:
   just typed `--help`".
 - Release-archive users already get a man page generated from their
   exact build (ADR-0044 part 2).
-- Every reference page section `--help` links to today already links
-  its ADR, so the rationale stays one click away from the docs link.
+- Each reference-page section linked from `--help` already links
+  to its ADR, so the rationale stays one click away from the docs link.
 
 ## Decision
 
