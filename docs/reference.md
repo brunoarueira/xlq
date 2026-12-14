@@ -599,7 +599,8 @@ sudo mkdir -p /usr/local/share/man/man1  # or install it for man xlq
 sudo cp xlq.1 xlq-sheets.1 /usr/local/share/man/man1/
 ```
 
-`go install` builds the binary only, without the man pages or completions.
+`go install` builds and installs the `xlq` binary, but not the man pages or
+completions: those come only in the release archive and through Homebrew.
 
 ## Config file
 
