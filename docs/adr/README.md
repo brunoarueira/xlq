@@ -57,6 +57,7 @@ xlq, using the format described in
 | [0049](0049-ndjson-output-mode.md) | NDJSON output mode: `--ndjson` |
 | [0050](0050-preserve-column-order-for-csv-tsv-records.md) | Preserve a sheet's own column order for `--csv`/`--tsv` records output |
 | [0051](0051-concise-help-output.md) | Concise `--help`: one docs link, no ADR links (supersedes part 1 of ADR-0044) |
+| [0052](0052-homebrew-cask-installs-man-pages-and-completions.md) | The Homebrew cask installs the man pages and shell completions (corrects ADR-0044's Homebrew note) |
 
 To add a new one, copy the format of an existing ADR, number it
 sequentially, and set its status to `Accepted` once the decision is
