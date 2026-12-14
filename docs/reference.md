@@ -548,7 +548,16 @@ xlq --max-size 1073741824 '.Sheet1' path/to/big.xlsx   # 1 GiB
 
 ## Shell completions
 
-`xlq completion <shell>` generates a completion script for bash, zsh,
+Installing with Homebrew sets up completions for bash, zsh, and fish
+([ADR-0052](https://github.com/brunoarueira/xlq/blob/main/docs/adr/0052-homebrew-cask-installs-man-pages-and-completions.md)):
+the scripts go into Homebrew's completion directories, and your shell
+loads them if it's set up to read those (see Homebrew's
+[shell completion guide](https://docs.brew.sh/Shell-Completion)). If you
+installed an older version, `brew upgrade xlq` adds them. Each release
+archive also has the same scripts in `completions/` (`xlq.bash`, `_xlq`,
+`xlq.fish`).
+
+Otherwise, `xlq completion <shell>` generates a completion script for bash, zsh,
 fish, or powershell (via Cobra's own built-in generator - run `xlq
 completion <shell> --help` for that shell's exact setup instructions). For
 example, on bash:
@@ -570,13 +579,19 @@ xlq completion bash > $(brew --prefix)/etc/bash_completion.d/xlq
 
 ## Man page
 
-Each archive on the [releases page](https://github.com/brunoarueira/xlq/releases)
-includes `xlq.1` and `xlq-sheets.1`, generated from that release's own
-help text
+`xlq.1` and `xlq-sheets.1` are generated from each release's own help
+text
 ([ADR-0044](https://github.com/brunoarueira/xlq/blob/main/docs/adr/0044-generated-man-pages-and-docs-site-help-links.md)),
-so they always match the binary they ship with. Open one straight from
-the extracted archive, or copy both into a `man1` directory on your
-`MANPATH` so `man xlq` works:
+so they always match the binary they ship with.
+
+Installing with Homebrew installs both, so `man xlq` works
+([ADR-0052](https://github.com/brunoarueira/xlq/blob/main/docs/adr/0052-homebrew-cask-installs-man-pages-and-completions.md)).
+If you installed an older version, `brew upgrade xlq` adds them.
+
+Each archive on the [releases page](https://github.com/brunoarueira/xlq/releases)
+includes both pages too. Open one straight from the extracted archive,
+or copy both into a `man1` directory on your `MANPATH` so `man xlq`
+works:
 
 ```sh
 man ./xlq.1                              # read it without installing
@@ -584,7 +599,8 @@ sudo mkdir -p /usr/local/share/man/man1  # or install it for man xlq
 sudo cp xlq.1 xlq-sheets.1 /usr/local/share/man/man1/
 ```
 
-Installing with Homebrew or `go install` doesn't install the man page.
+`go install` builds and installs the `xlq` binary, but not the man pages or
+completions: those come only in the release archive and through Homebrew.
 
 ## Config file
 
