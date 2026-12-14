@@ -81,7 +81,9 @@ These are declarative stanzas, not hooks, so they don't touch the
   users get the scripts too, not just Homebrew users.
 - Completions are generated from the release build's own command
   tree, like the man pages, so they match that version's flags.
-- `go install` still installs neither: it only fetches Go source.
+- `go install` builds and installs the `xlq` binary from source, but
+  not the man pages or completions: those exist only in the release
+  archive.
 - If a stanza's path doesn't exist in the archive, `brew install`
   fails for everyone (Homebrew raises a `CaskError` for a missing
   source). The snapshot check above confirms the paths
