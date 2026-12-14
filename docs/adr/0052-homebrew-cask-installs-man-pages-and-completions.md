@@ -60,8 +60,9 @@ These are declarative stanzas, not hooks, so they don't touch the
    `completions` in `homebrew_casks`. A `before.hooks` step runs
    `xlq completion <shell>` for each shell into `completions/`, and
    `archives.files` adds each of the three scripts to the archive
-   under `completions/`, one entry per file, matching the man pages. Zsh's file is named
-   `_xlq`, the name zsh's completion system looks up, so archive
+   under `completions/`, one entry per file, matching the man pages.
+   Zsh's file is named `_xlq`, the name zsh's completion system looks
+   up, so archive
    users can drop it straight into a directory on their `fpath`
    (Homebrew would rename it to that anyway). PowerShell is left out:
    Homebrew has a `pwsh_completion` stanza, but GoReleaser's
