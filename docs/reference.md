@@ -530,14 +530,21 @@ xlq --delimiter ';' '.Sheet1' path/to/export.csv     # non-comma csv
 
 `--timeout` (default 2 minutes) bounds reading and evaluating a file as a
 wall-clock limit, so a hang on a corrupt or adversarial file can't block
-forever; `0` disables it. `--max-size` (default 256 MiB) bounds how large
+forever; `0` disables it. It takes a duration with a unit, such as `30s`,
+`2m`, or `1h30m`. `--max-size` (default 256 MiB) bounds how large
 a file `xlq` will attempt, including how large an `.xlsx` is allowed to
-decompress to in memory; `0` disables it. Both exist to make `xlq` safe
+decompress to in memory; `0` disables it. It takes a plain number of
+bytes (`1073741824` for 1 GiB), not a suffixed size like `1GiB`. Both exist to make `xlq` safe
 against untrusted input (a CI step, a wrapper service processing
 user-uploaded files) - see
 [ADR-0030](https://github.com/brunoarueira/xlq/blob/main/docs/adr/0030-recover-and-timeout-the-read-path.md)
 and
 [ADR-0031](https://github.com/brunoarueira/xlq/blob/main/docs/adr/0031-memory-ceiling-for-untrusted-files.md).
+
+```sh
+xlq --timeout 30s '.Sheet1' path/to/book.xlsx
+xlq --max-size 1073741824 '.Sheet1' path/to/big.xlsx   # 1 GiB
+```
 
 ## Shell completions
 
@@ -560,6 +567,23 @@ xlq completion bash > $(brew --prefix)/etc/bash_completion.d/xlq
 `xlq`'s completion covers subcommands and flags (`xlq sheets`, `--table`,
 ...) and may fall back to filename completion for positional arguments;
 `<filter>` itself isn't completed, since it isn't a fixed set of words.
+
+## Man page
+
+Each archive on the [releases page](https://github.com/brunoarueira/xlq/releases)
+includes `xlq.1` and `xlq-sheets.1`, generated from that release's own
+help text
+([ADR-0044](https://github.com/brunoarueira/xlq/blob/main/docs/adr/0044-generated-man-pages-and-docs-site-help-links.md)),
+so they always match the binary they ship with. Open one straight from
+the extracted archive, or copy both into a `man1` directory on your
+`MANPATH` so `man xlq` works:
+
+```sh
+man ./xlq.1
+cp xlq.1 xlq-sheets.1 /usr/local/share/man/man1/
+```
+
+Installing with Homebrew or `go install` doesn't install the man page.
 
 ## Config file
 
