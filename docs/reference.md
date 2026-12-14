@@ -579,8 +579,9 @@ the extracted archive, or copy both into a `man1` directory on your
 `MANPATH` so `man xlq` works:
 
 ```sh
-man ./xlq.1
-cp xlq.1 xlq-sheets.1 /usr/local/share/man/man1/
+man ./xlq.1                              # read it without installing
+sudo mkdir -p /usr/local/share/man/man1  # or install it for man xlq
+sudo cp xlq.1 xlq-sheets.1 /usr/local/share/man/man1/
 ```
 
 Installing with Homebrew or `go install` doesn't install the man page.
