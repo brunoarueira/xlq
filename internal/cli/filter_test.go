@@ -379,22 +379,37 @@ func TestRootFilterDelimiterExplicitlyEmptyIsRejected(t *testing.T) {
 	}
 }
 
-// TestRootFilterDelimiterInvalidCharacterRejected guards against a
-// delimiter character encoding/csv itself would refuse (here, a
-// newline) only being caught once a filter actually reads the file -
-// SheetNames' csv/tsv fast path never parses the file at all, so
-// without validateDelimiter also rejecting it, `sheets` would silently
-// accept a delimiter that reading the same file would error on.
+// TestRootFilterDelimiterInvalidCharacterRejected checks that both
+// filtering and listing sheet names explain which delimiters are
+// rejected, including the replacement rune from malformed UTF-8
+// and a literal (valid UTF-8) replacement character.
 func TestRootFilterDelimiterInvalidCharacterRejected(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "book.csv")
 	if err := os.WriteFile(path, []byte("A,B\n1,2\n"), 0o644); err != nil {
 		t.Fatalf("WriteFile: %v", err)
 	}
-	if _, err := run(t, "--delimiter", "\n", ".Sheet1", path); err == nil || !strings.Contains(err.Error(), "--delimiter") {
-		t.Errorf(`Execute with --delimiter "\n": want a --delimiter error, got %v`, err)
+
+	const reserved = "double quote, carriage return and newline are reserved by the CSV format"
+	const replacement = "the CSV reader rejects U+FFFD (the Unicode replacement character, also produced by invalid UTF-8)"
+	cases := []struct {
+		name   string
+		delim  string
+		reason string
+	}{
+		{"double quote", `"`, reserved},
+		{"carriage return", "\r", reserved},
+		{"newline", "\n", reserved},
+		{"literal replacement character", "\uFFFD", replacement},
+		{"malformed UTF-8", "\xff", replacement},
 	}
-	if _, err := run(t, "--delimiter", "\n", "sheets", path); err == nil || !strings.Contains(err.Error(), "--delimiter") {
-		t.Errorf(`Execute sheets with --delimiter "\n": want a --delimiter error, got %v`, err)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, command := range []string{".Sheet1", "sheets"} {
+				if _, err := run(t, "--delimiter", tc.delim, command, path); err == nil || !strings.Contains(err.Error(), "--delimiter: "+tc.reason) {
+					t.Errorf("Execute %s with --delimiter %q: want an error explaining %s, got %v", command, tc.delim, tc.reason, err)
+				}
+			}
+		})
 	}
 }
 
