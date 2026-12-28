@@ -2,6 +2,7 @@ package input
 
 import (
 	"archive/zip"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -253,22 +254,35 @@ func TestSheetNamesDelimiterRejectedForXLSX(t *testing.T) {
 }
 
 // TestDelimiterInvalidCharactersRejected guards against a delimiter
-// character encoding/csv itself would refuse (a double quote, carriage
-// return, newline, or invalid rune) only surfacing once a filter
-// actually reads the file - Read and SheetNames share validateDelimiter,
-// so both must reject the same characters the same way, not just
-// whichever one happens to parse the file.
+// character encoding/csv itself would refuse only surfacing once a
+// filter reads the file. Read and SheetNames share validateDelimiter,
+// so both must reject the same characters with the same explanation.
 func TestDelimiterInvalidCharactersRejected(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "book.csv")
 	buildCSV(t, path, "a,b\n1,2\n")
 
-	for _, delim := range []rune{'"', '\r', '\n', utf8.RuneError} {
-		if _, err := Read(path, "", delim, 0); err == nil {
-			t.Errorf("Read(delim=%q): want error, got nil", delim)
-		}
-		if _, err := SheetNames(path, "", delim, 0); err == nil {
-			t.Errorf("SheetNames(delim=%q): want error, got nil", delim)
-		}
+	const reserved = "double quote, carriage return and newline are reserved by the CSV format"
+	const replacement = "the CSV reader rejects U+FFFD (the Unicode replacement character, also produced by invalid UTF-8)"
+	cases := []struct {
+		name   string
+		delim  rune
+		reason string
+	}{
+		{"double quote", '"', reserved},
+		{"carriage return", '\r', reserved},
+		{"newline", '\n', reserved},
+		{"replacement character", utf8.RuneError, replacement},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			want := fmt.Sprintf("input: %q can't be a --delimiter: %s", tc.delim, tc.reason)
+			if _, err := Read(path, "", tc.delim, 0); err == nil || err.Error() != want {
+				t.Errorf("Read(delim=%q): error = %v, want %q", tc.delim, err, want)
+			}
+			if _, err := SheetNames(path, "", tc.delim, 0); err == nil || err.Error() != want {
+				t.Errorf("SheetNames(delim=%q): error = %v, want %q", tc.delim, err, want)
+			}
+		})
 	}
 }
 

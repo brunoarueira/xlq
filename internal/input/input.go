@@ -159,9 +159,10 @@ func SheetNames(path string, format Format, delim rune, maxSize int64) ([]string
 // no delimiter concept at all (xlsx, ods) - a clear, deliberate error
 // rather than silently ignoring an override the user explicitly asked
 // for - and rejects a delim encoding/csv itself would refuse (a double
-// quote, carriage return, newline, or invalid rune), with a clear
-// xlq-level message instead of leaving that to surface later as
-// encoding/csv's own unlabeled "invalid field or comment delimiter".
+// quote, carriage return, newline, or the Unicode replacement
+// character), with a clear xlq-level message instead of leaving that
+// to surface later as encoding/csv's own unlabeled
+// "invalid field or comment delimiter".
 //
 // That second check matters for SheetNames as much as Read even
 // though its csv/tsv fast path never actually parses the file (so an
@@ -177,8 +178,11 @@ func validateDelimiter(format Format, delim rune) error {
 	if format != CSV && format != TSV {
 		return fmt.Errorf("input: --delimiter only applies to csv/tsv input, not %s", format)
 	}
-	if delim == '"' || delim == '\r' || delim == '\n' || delim == utf8.RuneError {
-		return fmt.Errorf("input: %q is not a valid --delimiter character", delim)
+	switch delim {
+	case '"', '\r', '\n':
+		return fmt.Errorf("input: %q can't be a --delimiter: double quote, carriage return and newline are reserved by the CSV format", delim)
+	case utf8.RuneError:
+		return fmt.Errorf("input: %q can't be a --delimiter: the CSV reader rejects U+FFFD (the Unicode replacement character, also produced by invalid UTF-8)", delim)
 	}
 	return nil
 }
